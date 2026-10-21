@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { getMyProperties, deleteProperty } from '../../../services/api';
-import './AllProperties.css';
+import React, { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
+import { getMyProperties, deleteProperty } from "../../../services/api";
+import { getPropertyImageUrl } from "../../../services/propertyImage";
+import "./AllProperties.css";
 
 const AllProperties = () => {
   const [properties, setProperties] = useState([]);
@@ -11,8 +12,8 @@ const AllProperties = () => {
     try {
       const { data } = await getMyProperties();
       setProperties(data);
-    } catch (error) {
-      console.error("Error fetching my properties:", error);
+    } catch {
+      console.error("Error fetching my properties");
     } finally {
       setLoading(false);
     }
@@ -23,32 +24,36 @@ const AllProperties = () => {
   }, []);
 
   const handleDelete = async (id) => {
-    if (window.confirm("Are you sure you want to remove this property listing?")) {
+    if (
+      window.confirm("Are you sure you want to remove this property listing?")
+    ) {
       try {
         await deleteProperty(id);
         alert("Property removed successfully!");
         fetchMyProperties(); // Refresh list
-      } catch (error) {
+      } catch {
         alert("Error removing property");
       }
     }
   };
 
-  const handleEdit = (id) => {
-    // For now, we'll just show an alert or redirect to a future edit page
-    alert("Edit functionality coming soon! For now, please remove and re-add if details changed.");
-  };
-
-  if (loading) return <div className="owner-properties-container">Loading your houses...</div>;
+  if (loading)
+    return (
+      <div className="owner-properties-container">Loading your houses...</div>
+    );
 
   return (
     <div className="owner-properties-container">
       <div className="owner-header">
         <div className="title-section">
           <h2 className="title">My Listed Houses</h2>
-          <p className="subtitle">View and manage all your property advertisements.</p>
+          <p className="subtitle">
+            View and manage all your property advertisements.
+          </p>
         </div>
-        <Link to="/owner/add-property" className="add-new-btn">+ List New House</Link>
+        <Link to="/owner/add-property" className="add-new-btn">
+          + List New House
+        </Link>
       </div>
 
       <div className="properties-list">
@@ -56,29 +61,43 @@ const AllProperties = () => {
           <div key={property._id} className="owner-property-card">
             <div className="prop-image-area">
               {property.propertyImage ? (
-                <img 
-                  src={`http://localhost:5000/uploads/${property.propertyImage}`} 
-                  alt="Property" 
-                  className="house-preview-img" 
+                <img
+                  src={getPropertyImageUrl(property.propertyImage)}
+                  alt="Property"
+                  className="house-preview-img"
                 />
               ) : (
-                '🏠'
+                "🏠"
               )}
             </div>
-            
+
             <div className="prop-content-area">
               <span className="prop-type-badge">{property.propertyType}</span>
-              <h3>{property.propertyAdType} {property.propertyType}</h3>
-              <p className="address"><span>📍</span> {property.propertyAddress}</p>
-              <p className="amount">Listing Price: <strong>₹{Number(property.propertyAmt).toLocaleString('en-IN')}</strong></p>
+              <h3>
+                {property.propertyAdType} {property.propertyType}
+              </h3>
+              <p className="address">
+                <span>📍</span> {property.propertyAddress}
+              </p>
+              <p className="amount">
+                Listing Price:{" "}
+                <strong>
+                  ₹{Number(property.propertyAmt).toLocaleString("en-IN")}
+                </strong>
+              </p>
             </div>
 
             <div className="prop-actions-area">
-              <div className={`ad-type-flag ${property.propertyAdType?.toLowerCase()}`}>
+              <div
+                className={`ad-type-flag ${property.propertyAdType?.toLowerCase()}`}
+              >
                 For {property.propertyAdType}
               </div>
               <div className="action-buttons-row">
-                <button onClick={() => handleDelete(property._id)} className="btn-owner-action remove">
+                <button
+                  onClick={() => handleDelete(property._id)}
+                  className="btn-owner-action remove"
+                >
                   Remove Listing
                 </button>
               </div>
@@ -90,7 +109,9 @@ const AllProperties = () => {
           <div className="empty-houses">
             <span className="icon">🏖️</span>
             <p>You haven't listed any houses yet.</p>
-            <Link to="/owner/add-property" className="add-new-btn">List Your First House</Link>
+            <Link to="/owner/add-property" className="add-new-btn">
+              List Your First House
+            </Link>
           </div>
         )}
       </div>

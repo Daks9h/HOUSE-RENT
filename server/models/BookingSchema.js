@@ -27,11 +27,14 @@ const bookingSchema = new mongoose.Schema(
     bookingStatus: {
       type: String,
       required: [true, "Please provide a booking Type"],
+      enum: ["Pending", "Approved", "Rejected"],
+      default: "Pending",
     },
   },
   {
     strict: false, // Allows saving fields not defined in this schema
-  }
+    timestamps: true, // Added timestamps
+  },
 );
 
 // Compile the Model (the interface for the database)

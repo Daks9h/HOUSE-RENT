@@ -1,5 +1,12 @@
 {
-  "dependencies": {
-    "mongoose": "^9.2.4"
+  "name": "house-rent-root",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "dev:server": "npm run dev --prefix server",
+    "dev:client": "npm run dev --prefix client"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
   }
 }
