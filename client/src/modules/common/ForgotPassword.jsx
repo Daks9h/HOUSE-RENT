@@ -1,15 +1,31 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { forgotPassword } from '../../services/api';
+import { useToast } from '../../context/ToastContext';
 import './ForgotPassword.css';
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState('');
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const { showToast } = useToast();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Yahan hum API call karenge password reset link bhejne ke liye
-    console.log("Reset link sent to:", email);
-    setIsSubmitted(true);
+    setLoading(true);
+
+    try {
+      const response = await forgotPassword(email);
+      showToast(response.data?.message || 'Password reset link sent!', 'success');
+      setIsSubmitted(true);
+    } catch (error) {
+      const errorMsg =
+        error.response?.data?.message ||
+        'Failed to process password reset. Please try again.';
+      showToast(errorMsg, 'error');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -34,8 +50,8 @@ const ForgotPassword = () => {
                   required
                 />
               </div>
-              <button type="submit" className="submit-btn">
-                Send Reset Link
+              <button type="submit" className="submit-btn" disabled={loading}>
+                {loading ? 'Sending Link...' : 'Send Reset Link'}
               </button>
             </form>
           </>
@@ -44,7 +60,7 @@ const ForgotPassword = () => {
             <div className="success-icon">✓</div>
             <h3>Email sent!</h3>
             <p>
-              Please check your inbox at **{email}**. We have sent the password reset instructions.
+              Please check your inbox at <strong>{email}</strong>. We have sent the password reset instructions.
             </p>
             <button 
               onClick={() => setIsSubmitted(false)} 
@@ -56,7 +72,7 @@ const ForgotPassword = () => {
         )}
         
         <div className="footer-links">
-          <a href="/login" className="login-link">Remember password? Log in</a>
+          <Link to="/login" className="login-link">Remember password? Log in</Link>
         </div>
       </div>
     </div>

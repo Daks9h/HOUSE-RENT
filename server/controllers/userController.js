@@ -1,7 +1,12 @@
+const crypto = require("crypto");
 const User = require("../models/UserSchema");
 const Property = require("../models/PropertySchema");
 const Booking = require("../models/BookingSchema");
 const generateToken = require("../utils/generateToken");
+const {
+  sendPasswordResetEmail,
+  sendContactFormEmail,
+} = require("../utils/emailService");
 
 // @desc Register new user
 const registerUser = async (req, res) => {
@@ -180,6 +185,91 @@ const getMyBookings = async (req, res) => {
   }
 };
 
+// @desc Send password reset email with token
+const forgotPassword = async (req, res) => {
+  const { email } = req.body;
+
+  try {
+    const normalizedEmail = email.trim().toLowerCase();
+    const user = await User.findOne({ email: normalizedEmail });
+
+    // For privacy/security, respond with success message even if email not found
+    if (!user) {
+      return res.status(200).json({
+        message:
+          "If an account with that email exists, password reset instructions have been sent.",
+      });
+    }
+
+    const resetToken = user.getResetPasswordToken();
+    await user.save({ validateBeforeSave: false });
+
+    const clientUrl = process.env.CLIENT_URL || "http://localhost:5173";
+    const resetUrl = `${clientUrl}/reset-password/${resetToken}`;
+
+    await sendPasswordResetEmail(user.email, resetUrl);
+
+    res.status(200).json({
+      message:
+        "If an account with that email exists, password reset instructions have been sent.",
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// @desc Reset password using token
+const resetPassword = async (req, res) => {
+  const { password } = req.body;
+  const { token } = req.params;
+
+  try {
+    const hashedToken = crypto
+      .createHash("sha256")
+      .update(token)
+      .digest("hex");
+
+    const user = await User.findOne({
+      resetPasswordToken: hashedToken,
+      resetPasswordExpires: { $gt: Date.now() },
+    });
+
+    if (!user) {
+      return res.status(400).json({
+        message: "Password reset token is invalid or has expired.",
+      });
+    }
+
+    user.password = password;
+    user.resetPasswordToken = undefined;
+    user.resetPasswordExpires = undefined;
+
+    await user.save();
+
+    res.status(200).json({
+      message:
+        "Password has been successfully updated. You can now log in.",
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// @desc Submit contact form
+const submitContactForm = async (req, res) => {
+  const { name, email, subject, message } = req.body;
+
+  try {
+    await sendContactFormEmail({ name, email, subject, message });
+    res.status(200).json({
+      message:
+        "Thank you! Your message has been received. Our team will get back to you shortly.",
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
 module.exports = {
   registerUser,
   authUser,
@@ -189,4 +279,8 @@ module.exports = {
   getMyBookings,
   toggleSaveProperty,
   getSavedProperties,
+  forgotPassword,
+  resetPassword,
+  submitContactForm,
 };
+

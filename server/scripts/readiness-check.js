@@ -9,6 +9,7 @@ const requiredEnvVars = [
   "CLOUDINARY_API_KEY",
   "CLOUDINARY_API_SECRET",
   "CLIENT_URL",
+  "RESEND_API_KEY",
 ];
 
 const missingEnvVars = requiredEnvVars.filter((key) => !process.env[key]);

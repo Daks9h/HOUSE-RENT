@@ -15,19 +15,36 @@ const adminRoutes = require("./routes/adminRoutes");
 const ownerRoutes = require("./routes/ownerRoutes");
 const userRoutes = require("./routes/userRoutes");
 
-const requiredEnvVars = [
-  "MONGO_URI",
-  "JWT_SECRET",
+const criticalEnvVars = ["MONGO_URI", "JWT_SECRET"];
+const missingCritical = criticalEnvVars.filter((key) => !process.env[key]);
+if (missingCritical.length > 0) {
+  console.error(`Missing required env vars: ${missingCritical.join(", ")}`);
+  process.exit(1);
+}
+
+const cloudinaryVars = [
   "CLOUDINARY_CLOUD_NAME",
   "CLOUDINARY_API_KEY",
   "CLOUDINARY_API_SECRET",
 ];
-const missingEnvVars = requiredEnvVars.filter((key) => !process.env[key]);
-
-if (missingEnvVars.length > 0) {
-  console.error(`Missing required env vars: ${missingEnvVars.join(", ")}`);
-  process.exit(1);
+const missingCloudinary = cloudinaryVars.filter((key) => !process.env[key]);
+if (missingCloudinary.length > 0) {
+  if (process.env.NODE_ENV === "production") {
+    console.error(
+      `Missing Cloudinary env vars for production: ${missingCloudinary.join(", ")}`,
+    );
+    process.exit(1);
+  } else {
+    console.warn(
+      `[DEV-WARNING] Cloudinary env vars not set (${missingCloudinary.join(
+        ", ",
+      )}). Image uploads will require Cloudinary credentials in production.`,
+    );
+  }
 }
+
+const { submitContactForm } = require("./controllers/userController");
+const { validateContactInput } = require("./middleware/validationMiddleware");
 
 const app = express();
 
@@ -61,6 +78,8 @@ app.use(express.urlencoded({ limit: "10mb", extended: true })); // URL encoded d
 app.use("/api/admin", adminRoutes);
 app.use("/api/owner", ownerRoutes);
 app.use("/api/users", userRoutes);
+app.post("/api/contact", validateContactInput, submitContactForm);
+
 
 // Root route for testing
 app.get("/", (req, res) => {

@@ -1,15 +1,17 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useToast } from '../../context/ToastContext';
 import './Footer.css';
 
 const Footer = () => {
   const navigate = useNavigate();
+  const { showToast } = useToast();
   const userInfo = localStorage.getItem('userInfo');
 
   const handleRestrictedLink = (e, path) => {
     e.preventDefault();
     if (!userInfo) {
-      alert("Please sign up or login to explore this feature!");
+      showToast("Please sign up or login to explore this feature!", "info");
       navigate('/login');
     } else {
       navigate(path);

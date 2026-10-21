@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
+const crypto = require("crypto");
 
 // User Model definition
 const userModel = mongoose.Schema({
@@ -33,6 +34,8 @@ const userModel = mongoose.Schema({
     type: Boolean,
     default: false,
   },
+  resetPasswordToken: String,
+  resetPasswordExpires: Date,
 }, {
   strict: false,
 });
@@ -40,6 +43,23 @@ const userModel = mongoose.Schema({
 // Password comparison method (Login ke liye)
 userModel.methods.matchPassword = async function (enteredPassword) {
   return await bcrypt.compare(enteredPassword, this.password);
+};
+
+// Generate and hash password reset token
+userModel.methods.getResetPasswordToken = function () {
+  // Generate random 32-byte hex token
+  const resetToken = crypto.randomBytes(32).toString("hex");
+
+  // Hash token and set to resetPasswordToken field
+  this.resetPasswordToken = crypto
+    .createHash("sha256")
+    .update(resetToken)
+    .digest("hex");
+
+  // Set expire time (1 hour)
+  this.resetPasswordExpires = Date.now() + 60 * 60 * 1000;
+
+  return resetToken;
 };
 
 // Password hashing before saving (Signup ke liye)

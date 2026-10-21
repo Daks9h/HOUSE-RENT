@@ -2,9 +2,11 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { getMyProperties, deleteProperty } from "../../../services/api";
 import { getPropertyImageUrl } from "../../../services/propertyImage";
+import { useToast } from "../../../context/ToastContext";
 import "./AllProperties.css";
 
 const AllProperties = () => {
+  const { showToast } = useToast();
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -29,10 +31,10 @@ const AllProperties = () => {
     ) {
       try {
         await deleteProperty(id);
-        alert("Property removed successfully!");
+        showToast("Property removed successfully!", "success");
         fetchMyProperties(); // Refresh list
       } catch {
-        alert("Error removing property");
+        showToast("Error removing property", "error");
       }
     }
   };

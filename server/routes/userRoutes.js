@@ -9,18 +9,27 @@ const {
   getMyBookings,
   toggleSaveProperty,
   getSavedProperties,
+  forgotPassword,
+  resetPassword,
+  submitContactForm,
 } = require("../controllers/userController");
 const { protect } = require("../middleware/authMiddleware");
 const {
   validateRegisterInput,
   validateLoginInput,
   validateBookingInput,
+  validateForgotPasswordInput,
+  validateResetPasswordInput,
+  validateContactInput,
 } = require("../middleware/validationMiddleware");
 
 // Public Access Routes
-// Yeh routes koi bhi use kar sakta hai (Login/Signup/Browse)
+// Yeh routes koi bhi use kar sakta hai (Login/Signup/Browse/Forgot-Password/Contact)
 router.post("/register", validateRegisterInput, registerUser);
 router.post("/login", validateLoginInput, authUser);
+router.post("/forgot-password", validateForgotPasswordInput, forgotPassword);
+router.post("/reset-password/:token", validateResetPasswordInput, resetPassword);
+router.post("/contact", validateContactInput, submitContactForm);
 router.get("/properties", getProperties); // Renters can browse properties
 
 // Protected Renter/User Routes

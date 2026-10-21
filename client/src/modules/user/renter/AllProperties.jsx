@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { getAllProperties, bookProperty } from "../../../services/api";
 import { getPropertyImageUrl } from "../../../services/propertyImage";
+import { useToast } from "../../../context/ToastContext";
 import "./AllProperties.css";
 
 const RenterProperties = () => {
+  const { showToast } = useToast();
   const [properties, setProperties] = useState([]);
   const [filteredProperties, setFilteredProperties] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -71,7 +73,7 @@ const RenterProperties = () => {
 
   const handleBookingSubmit = async (e) => {
     e.preventDefault();
-    if (!bookingDetails.phone) return alert("Contact number is required");
+    if (!bookingDetails.phone) return showToast("Contact number is required", "warning");
 
     setBookingLoading(true);
     try {
@@ -81,11 +83,11 @@ const RenterProperties = () => {
         phone: bookingDetails.phone,
         userName: userInfo.name,
       });
-      alert("Application sent! The owner will review your request.");
+      showToast("Application sent! The owner will review your request.", "success");
       setShowModal(false);
       setBookingDetails({ phone: "" });
     } catch {
-      alert("Failed to send booking request.");
+      showToast("Failed to send booking request.", "error");
     } finally {
       setBookingLoading(false);
     }

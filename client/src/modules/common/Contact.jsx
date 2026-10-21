@@ -1,13 +1,29 @@
 import React, { useState } from 'react';
+import { submitContact } from '../../services/api';
+import { useToast } from '../../context/ToastContext';
 import './Contact.css';
 
 const Contact = () => {
   const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' });
+  const [loading, setLoading] = useState(false);
+  const { showToast } = useToast();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    alert("Thank you! Your message has been sent. Our team will get back to you shortly.");
-    setFormData({ name: '', email: '', subject: '', message: '' });
+    setLoading(true);
+
+    try {
+      const response = await submitContact(formData);
+      showToast(response.data?.message || 'Message sent successfully!', 'success');
+      setFormData({ name: '', email: '', subject: '', message: '' });
+    } catch (error) {
+      const errorMsg =
+        error.response?.data?.message ||
+        'Failed to send message. Please try again later.';
+      showToast(errorMsg, 'error');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -87,7 +103,9 @@ const Contact = () => {
                     required
                   ></textarea>
                 </div>
-                <button type="submit" className="submit-btn">Send Message</button>
+                <button type="submit" className="submit-btn" disabled={loading}>
+                  {loading ? 'Sending Message...' : 'Send Message'}
+                </button>
               </form>
             </div>
           </div>

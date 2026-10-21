@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { getAllProperties } from '../../services/api';
+import { getPropertyImageUrl } from '../../services/propertyImage';
 import './Home.css';
 
 const Home = () => {
@@ -14,6 +16,25 @@ const Home = () => {
     { id: 5, title: 'Beach House', location: 'Goa', price: '₹45,000/mo', img: '/assets/houses/beach_house.png' },
     { id: 6, title: 'Mountain Cabin', location: 'Manali', price: '₹30,000/mo', img: '/assets/houses/mountain_cabin.png' },
   ];
+
+  const [realProperties, setRealProperties] = useState([]);
+  const [loadingProps, setLoadingProps] = useState(true);
+
+  useEffect(() => {
+    const fetchRealProperties = async () => {
+      try {
+        const { data } = await getAllProperties();
+        if (Array.isArray(data) && data.length > 0) {
+          setRealProperties(data.slice(0, 6));
+        }
+      } catch (err) {
+        console.error("Could not fetch real properties for homepage:", err);
+      } finally {
+        setLoadingProps(false);
+      }
+    };
+    fetchRealProperties();
+  }, []);
 
   const handleBrowse = () => {
     if (user?.type === 'Renter') navigate('/renter/properties');
@@ -153,28 +174,70 @@ const Home = () => {
       <section className="featured-listings">
         <div className="max-width">
           <div className="section-header">
-            <h2 className="main-title">Verified Featured Listings</h2>
+            <h2 className="main-title">
+              {realProperties.length > 0 ? "Verified Active Listings" : "Verified Featured Listings"}
+            </h2>
+            <p style={{ color: '#64748b', fontSize: '0.95rem', marginTop: '6px' }}>
+              {realProperties.length > 0
+                ? "Browse real, active properties posted directly by verified owners."
+                : "Illustrative showcase of homes on Homify. Log in or explore to see live community listings."}
+            </p>
           </div>
           <div className={`listings-grid ${revealed ? 'animate-reveal' : ''}`}>
-            {featuredData.map((item, index) => (
-              <div key={item.id} className="listing-card shadow-sm" style={{ '--i': index }}>
-                <div className="listing-image-wrapper">
-                  <img src={item.img} alt={item.title} />
-                  <span className={`listing-tag ${item.tag === 'FOR RENT' ? 'rent' : 'sale'}`}>{item.tag}</span>
-                  <div className="listing-image-overlay">
-                    <div className="listing-loc">{item.loc}</div>
-                    <div className="listing-meta">
-                      <span>{item.bhk}</span>
-                      <span>{item.bath}</span>
+            {(realProperties.length > 0 ? realProperties : featuredData).map((item, index) => {
+              const isReal = realProperties.length > 0;
+              const imgUrl = isReal
+                ? getPropertyImageUrl(item.propertyImage) || '/assets/houses/modern_flat.png'
+                : item.img;
+              const title = isReal
+                ? `${item.propertyType} in ${item.propertyAddress?.split(',')[0] || 'Prime Location'}`
+                : item.title;
+              const loc = isReal ? item.propertyAddress : item.loc;
+              const price = isReal
+                ? `₹${Number(item.propertyAmt || 0).toLocaleString()}`
+                : item.price;
+              const tag = isReal
+                ? (item.propertyAdType === 'Sale' ? 'FOR SALE' : 'FOR RENT')
+                : item.tag;
+              const metaInfo = isReal ? item.propertyType : `${item.bhk} • ${item.bath}`;
+
+              return (
+                <div
+                  key={isReal ? item._id : item.id}
+                  className="listing-card shadow-sm"
+                  style={{ '--i': index, cursor: 'pointer' }}
+                  onClick={handleBrowse}
+                >
+                  <div className="listing-image-wrapper">
+                    <img
+                      src={imgUrl}
+                      alt={title}
+                      onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.src = 'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=600&q=80';
+                      }}
+                    />
+                    <span className={`listing-tag ${tag.includes('RENT') ? 'rent' : 'sale'}`}>
+                      {tag}
+                    </span>
+                    <div className="listing-image-overlay">
+                      <div className="listing-loc">{loc}</div>
+                      <div className="listing-meta">
+                        <span>{metaInfo}</span>
+                        {isReal && <span>Verified</span>}
+                      </div>
                     </div>
                   </div>
+                  <div className="listing-content">
+                    <div className="listing-price">
+                      {price}
+                      <span>{tag.includes('RENT') ? '/Month' : ''}</span>
+                    </div>
+                    <h3 className="listing-title">{title}</h3>
+                  </div>
                 </div>
-                <div className="listing-content">
-                  <div className="listing-price">{item.price}<span>/Month</span></div>
-                  <h3 className="listing-title">{item.title}</h3>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>

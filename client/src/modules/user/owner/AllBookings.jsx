@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { getOwnerBookings, updateBookingStatus } from '../../../services/api';
+import { useToast } from '../../../context/ToastContext';
 import './AllBookings.css';
 
 const AllBookings = () => {
+  const { showToast } = useToast();
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -25,10 +27,10 @@ const AllBookings = () => {
   const handleStatusUpdate = async (bookingId, status) => {
     try {
       await updateBookingStatus(bookingId, status);
-      alert(`Booking ${status} Successfully!`);
+      showToast(`Booking ${status} Successfully!`, "success");
       fetchBookings(); // Page refresh to see updated status
     } catch (error) {
-      alert("Error updating status");
+      showToast("Error updating status", "error");
     }
   };
 

@@ -28,6 +28,12 @@ api.interceptors.request.use(
 export const login = (email, password) =>
   api.post("/users/login", { email, password });
 export const register = (userData) => api.post("/users/register", userData);
+export const forgotPassword = (email) =>
+  api.post("/users/forgot-password", { email });
+export const resetPassword = (token, password) =>
+  api.post(`/users/reset-password/${token}`, { password });
+export const submitContact = (contactData) =>
+  api.post("/contact", contactData);
 
 // Property Services
 export const getAllProperties = () => api.get("/users/properties");

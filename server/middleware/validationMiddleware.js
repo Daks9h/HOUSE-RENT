@@ -101,9 +101,69 @@ const validateBookingInput = (req, res, next) => {
   next();
 };
 
+const validateForgotPasswordInput = (req, res, next) => {
+  const { email } = req.body;
+
+  if (!email) {
+    return res.status(400).json({ message: "Email is required" });
+  }
+
+  if (!validateEmail(email)) {
+    return res.status(400).json({ message: "Invalid email format" });
+  }
+
+  next();
+};
+
+const validateResetPasswordInput = (req, res, next) => {
+  const { password } = req.body;
+
+  if (!password) {
+    return res.status(400).json({ message: "New password is required" });
+  }
+
+  if (!validatePassword(password)) {
+    return res
+      .status(400)
+      .json({ message: "Password must be at least 6 characters" });
+  }
+
+  next();
+};
+
+const validateContactInput = (req, res, next) => {
+  const { name, email, subject, message } = req.body;
+
+  if (!name || !email || !subject || !message) {
+    return res.status(400).json({ message: "All contact fields are required" });
+  }
+
+  if (name.trim().length < 2) {
+    return res.status(400).json({ message: "Name must be at least 2 characters" });
+  }
+
+  if (!validateEmail(email)) {
+    return res.status(400).json({ message: "Invalid email format" });
+  }
+
+  if (subject.trim().length < 2) {
+    return res.status(400).json({ message: "Subject must be at least 2 characters" });
+  }
+
+  if (message.trim().length < 5) {
+    return res.status(400).json({ message: "Message must be at least 5 characters" });
+  }
+
+  next();
+};
+
 module.exports = {
   validateRegisterInput,
   validateLoginInput,
   validatePropertyInput,
   validateBookingInput,
+  validateForgotPasswordInput,
+  validateResetPasswordInput,
+  validateContactInput,
 };
+

@@ -7,7 +7,11 @@ import Home from './modules/common/Home';
 import Login from './modules/common/Login';
 import Register from './modules/common/Register';
 import ForgotPassword from './modules/common/ForgotPassword';
+import ResetPassword from './modules/common/ResetPassword';
 import AdminRoute from './modules/common/AdminRoute';
+import OwnerRoute from './modules/common/OwnerRoute';
+import RenterRoute from './modules/common/RenterRoute';
+import { ToastProvider } from './context/ToastContext';
 
 // Admin Components
 import AdminHome from './modules/admin/AdminHome';
@@ -34,22 +38,24 @@ import './App.css';
 function App() {
   return (
     <Router>
-      <div className="App">
-        <Routes>
+      <ToastProvider>
+        <div className="App">
+          <Routes>
             {/* Admin Routes - Protected (No standard Navbar/Footer) */}
-          <Route element={<AdminRoute />}>
-            <Route element={<AdminHome />}>
-              <Route path="/admin" element={<AllUsers />} />
-              <Route path="/admin/users" element={<AllUsers />} />
-              <Route path="/admin/properties" element={<AllProperty />} />
-              <Route path="/admin/bookings" element={<AllBookings />} />
+            <Route element={<AdminRoute />}>
+              <Route element={<AdminHome />}>
+                <Route path="/admin" element={<AllUsers />} />
+                <Route path="/admin/users" element={<AllUsers />} />
+                <Route path="/admin/properties" element={<AllProperty />} />
+                <Route path="/admin/bookings" element={<AllBookings />} />
+              </Route>
             </Route>
-          </Route>
 
-          {/* All other routes use the Standard Layout */}
-          <Route path="*" element={<StandardLayout />} />
-        </Routes>
-      </div>
+            {/* All other routes use the Standard Layout */}
+            <Route path="*" element={<StandardLayout />} />
+          </Routes>
+        </div>
+      </ToastProvider>
     </Router>
   );
 }
@@ -66,24 +72,29 @@ const StandardLayout = () => {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password/:token" element={<ResetPassword />} />
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
 
-          {/* Owner Routes */}
-          <Route path="/owner" element={<OwnerHome />} />
-          <Route path="/owner/add-property" element={<AddProperty />} />
-          <Route path="/owner/bookings" element={<OwnerBookings />} />
-          <Route path="/owner/all-properties" element={<MyProperties />} />
+          {/* Owner Protected Routes */}
+          <Route element={<OwnerRoute />}>
+            <Route path="/owner" element={<OwnerHome />} />
+            <Route path="/owner/add-property" element={<AddProperty />} />
+            <Route path="/owner/bookings" element={<OwnerBookings />} />
+            <Route path="/owner/all-properties" element={<MyProperties />} />
+          </Route>
 
-          {/* Renter Routes */}
-          <Route path="/renter" element={<RenterHome />} />
-          <Route path="/renter/properties" element={<RenterProperties />} />
-          <Route path="/renter/bookings" element={<RenterBookings />} />
+          {/* Renter Protected Routes */}
+          <Route element={<RenterRoute />}>
+            <Route path="/renter" element={<RenterHome />} />
+            <Route path="/renter/properties" element={<RenterProperties />} />
+            <Route path="/renter/bookings" element={<RenterBookings />} />
+          </Route>
         </Routes>
       </div>
       <Footer />
     </>
   );
-}
+};
 
 export default App;

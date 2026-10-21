@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { addProperty } from '../../../services/api';
+import { useToast } from '../../../context/ToastContext';
 import './AddProperty.css';
 
 const AddProperty = () => {
   const navigate = useNavigate();
+  const { showToast } = useToast();
   const userInfo = JSON.parse(localStorage.getItem('userInfo'));
   
   const [formData, setFormData] = useState({
@@ -62,10 +64,12 @@ const AddProperty = () => {
       data.append('propertyImage', imageFile);
 
       await addProperty(data);
-      alert('Property Listed Successfully!');
+      showToast('Property Listed Successfully!', 'success');
       navigate('/owner/all-properties');
     } catch (err) {
-      setError(err.response?.data?.message || 'Error adding property');
+      const errorMsg = err.response?.data?.message || 'Error adding property';
+      setError(errorMsg);
+      showToast(errorMsg, 'error');
     } finally {
       setLoading(false);
     }

@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { adminGetUsers, adminUpdateUserGrant } from '../../services/api';
+import { useToast } from '../../context/ToastContext';
 
 const AllUsers = () => {
+  const { showToast } = useToast();
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -25,8 +27,9 @@ const AllUsers = () => {
       const { data } = await adminUpdateUserGrant(userId);
       // Update local state to reflect the change immediately
       setUsers(users.map(u => u._id === userId ? { ...u, isGranted: data.isGranted } : u));
+      showToast(`User status updated to ${data.isGranted ? 'Granted' : 'Revoked'}!`, "success");
     } catch (error) {
-      alert("Failed to update grant status");
+      showToast("Failed to update grant status", "error");
       console.error(error);
     }
   };
