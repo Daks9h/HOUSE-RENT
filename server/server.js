@@ -54,7 +54,7 @@ app.set("trust proxy", 1);
 // CORS Configuration - Allow specific origins in production
 const allowedOrigins = process.env.CLIENT_URL
   ? process.env.CLIENT_URL.split(",")
-      .map((origin) => origin.trim())
+      .map((origin) => origin.trim().replace(/\/+$/, ""))
       .filter(Boolean)
   : ["http://localhost:5173"];
 
