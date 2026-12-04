@@ -29,7 +29,7 @@ const AllBookings = () => {
       await updateBookingStatus(bookingId, status);
       showToast(`Booking ${status} Successfully!`, "success");
       fetchBookings(); // Page refresh to see updated status
-    } catch (error) {
+    } catch {
       showToast("Error updating status", "error");
     }
   };

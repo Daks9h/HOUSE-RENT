@@ -18,7 +18,6 @@ const Home = () => {
   ];
 
   const [realProperties, setRealProperties] = useState([]);
-  const [loadingProps, setLoadingProps] = useState(true);
 
   useEffect(() => {
     const fetchRealProperties = async () => {
@@ -29,8 +28,6 @@ const Home = () => {
         }
       } catch (err) {
         console.error("Could not fetch real properties for homepage:", err);
-      } finally {
-        setLoadingProps(false);
       }
     };
     fetchRealProperties();

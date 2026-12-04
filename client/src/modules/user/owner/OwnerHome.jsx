@@ -16,12 +16,12 @@ const OwnerHome = () => {
     const fetchStats = async () => {
       try {
         const { data } = await getOwnerStats();
-        setStats({
-          ...stats,
+        setStats((prev) => ({
+          ...prev,
           totalProperties: data.totalProperties,
           pendingBookings: data.pendingBookings,
           totalRevenue: data.totalRevenue
-        });
+        }));
       } catch (error) {
         console.error("Error fetching owner stats:", error);
       } finally {

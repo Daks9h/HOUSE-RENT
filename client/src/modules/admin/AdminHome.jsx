@@ -1,23 +1,22 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { useNavigate, Outlet, useLocation } from 'react-router-dom';
 import './AdminHome.css';
 
 const AdminHome = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const [activeTab, setActiveTab] = useState('users');
   const userInfo = JSON.parse(localStorage.getItem('userInfo'));
+
+  const activeTab = location.pathname.includes('/admin/properties')
+    ? 'properties'
+    : location.pathname.includes('/admin/bookings')
+      ? 'bookings'
+      : 'users';
 
   useEffect(() => {
     // If we're strictly on /admin or /admin/, redirect to users
     if (location.pathname === '/admin' || location.pathname === '/admin/') {
       navigate('/admin/users');
-    } else if (location.pathname.includes('/admin/properties')) {
-      setActiveTab('properties');
-    } else if (location.pathname.includes('/admin/bookings')) {
-      setActiveTab('bookings');
-    } else {
-      setActiveTab('users');
     }
   }, [location.pathname, navigate]);
 

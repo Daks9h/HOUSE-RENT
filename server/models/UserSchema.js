@@ -25,6 +25,7 @@ const userModel = mongoose.Schema({
   type: {
     type: String,
     required: [true, "type is required"],
+    enum: ["Renter", "Owner", "Admin"],
   },
   savedProperties: [{
     type: mongoose.Schema.Types.ObjectId,
@@ -37,7 +38,7 @@ const userModel = mongoose.Schema({
   resetPasswordToken: String,
   resetPasswordExpires: Date,
 }, {
-  strict: false,
+  timestamps: true,
 });
 
 // Password comparison method (Login ke liye)

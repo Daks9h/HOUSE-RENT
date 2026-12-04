@@ -1,6 +1,8 @@
 const express = require("express");
 const dotenv = require("dotenv");
 const cors = require("cors");
+const helmet = require("helmet");
+const mongoSanitize = require("express-mongo-sanitize");
 const connectDB = require("./db/config"); // Connected via db/config.js
 const {
   loggerMiddleware,
@@ -47,6 +49,7 @@ const { submitContactForm } = require("./controllers/userController");
 const { validateContactInput } = require("./middleware/validationMiddleware");
 
 const app = express();
+app.set("trust proxy", 1);
 
 // CORS Configuration - Allow specific origins in production
 const allowedOrigins = process.env.CLIENT_URL
@@ -68,10 +71,18 @@ const corsOptions = {
 };
 
 // Middlewares
+app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
 app.use(cors(corsOptions)); // Enable CORS with proper configuration
 app.use(loggerMiddleware); // Request logging
 app.use(express.json({ limit: "10mb" })); // Body parser for JSON data with size limit
 app.use(express.urlencoded({ limit: "10mb", extended: true })); // URL encoded data
+// Express 5-safe NoSQL injection sanitization (req.query is a getter in Express 5)
+app.use((req, res, next) => {
+  if (req.body) req.body = mongoSanitize.sanitize(req.body);
+  if (req.params) req.params = mongoSanitize.sanitize(req.params);
+  if (req.query) mongoSanitize.sanitize(req.query);
+  next();
+});
 
 // Register Routes
 // Sabhi API endpoints yahan mount kiye gaye hain

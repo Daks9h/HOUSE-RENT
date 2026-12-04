@@ -1,4 +1,5 @@
 const express = require("express");
+const rateLimit = require("express-rate-limit");
 const router = express.Router();
 const {
   registerUser,
@@ -23,13 +24,21 @@ const {
   validateContactInput,
 } = require("../middleware/validationMiddleware");
 
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: "Too many attempts from this IP, please try again after 15 minutes." },
+});
+
 // Public Access Routes
 // Yeh routes koi bhi use kar sakta hai (Login/Signup/Browse/Forgot-Password/Contact)
-router.post("/register", validateRegisterInput, registerUser);
-router.post("/login", validateLoginInput, authUser);
-router.post("/forgot-password", validateForgotPasswordInput, forgotPassword);
-router.post("/reset-password/:token", validateResetPasswordInput, resetPassword);
-router.post("/contact", validateContactInput, submitContactForm);
+router.post("/register", authLimiter, validateRegisterInput, registerUser);
+router.post("/login", authLimiter, validateLoginInput, authUser);
+router.post("/forgot-password", authLimiter, validateForgotPasswordInput, forgotPassword);
+router.post("/reset-password/:token", authLimiter, validateResetPasswordInput, resetPassword);
+router.post("/contact", authLimiter, validateContactInput, submitContactForm);
 router.get("/properties", getProperties); // Renters can browse properties
 
 // Protected Renter/User Routes
